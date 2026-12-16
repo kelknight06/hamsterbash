@@ -7,6 +7,7 @@ public class MatchingManager : MonoBehaviour
     public MatchingBlock[] blocks;
     public GameTimer1 gameTimer;
     public TMPro.TMP_Text roundText;
+    public TMPro.TMP_Text scoreText;
 
     private MatchingBlock firstBlock;
     private MatchingBlock secondBlock;
@@ -18,6 +19,7 @@ public class MatchingManager : MonoBehaviour
     private int matchedPairs = 0;
     public int totalRounds = 1;
     private int currentRound = 1;
+    public int matchingScore = 0;
 
     public bool FinalRoundCompleted => currentRound >= totalRounds && allBlocksMatched;
 
@@ -128,10 +130,17 @@ public class MatchingManager : MonoBehaviour
         RandomizeSymbols();
     }
 
+    void AwardScore()
+    {
+        matchingScore = matchingScore + (10 + (totalRounds - 1) * 5);
+        scoreText.text = "Score: " + matchingScore;
+    }
+
     public void CompleteRound()
     {
         if (currentRound >= totalRounds)
         {
+            AwardScore();
             return;
         }
 
