@@ -32,7 +32,15 @@ public class SpawnManager : MonoBehaviour
     public float currentTimeRate = 1.0f;
     public bool isGameActive;
 
+    public AudioClip badGamble;
+    public AudioClip goodGamble;
+    private AudioSource spawnerAudio;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        spawnerAudio = GetComponent<AudioSource>();
+    }
     public void StartGame(int difficulty)
     {
         //currentDifficulty = difficulty;
@@ -154,9 +162,11 @@ public class SpawnManager : MonoBehaviour
             if (Vector2.Distance(toyPieces[i].anchoredPosition, spawnLocations[i].anchoredPosition) > 0.1f)
             {
                 Debug.Log("Not the correct order, keep trying.");
+                PlayBadGambleSound();
                 return;
             }
         }
+        PlayGoodGambleSound();
         Debug.Log("You built the toy!");
         isGameActive = false;
         leftImage.SetActive(false);
@@ -179,5 +189,19 @@ public class SpawnManager : MonoBehaviour
         player.SetActive(false);
         spawnAction.Disable();
         
+    }
+    void PlayGoodGambleSound()
+    {
+        if (spawnerAudio != null && goodGamble != null)
+        {
+            spawnerAudio.PlayOneShot(goodGamble, 0.7f);
+        }
+    }
+    void PlayBadGambleSound()
+    {
+        if (spawnerAudio != null && badGamble != null)
+        {
+            spawnerAudio.PlayOneShot(badGamble, 0.7f);
+        }
     }
 }
