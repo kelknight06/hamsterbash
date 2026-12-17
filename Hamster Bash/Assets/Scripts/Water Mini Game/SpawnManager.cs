@@ -3,7 +3,8 @@ using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
-public class SpawnManager : MonoBehaviour
+using System.Collections;
+public class SpawnManager : MonoBehaviour, IMinigame
 {
     public TextMeshProUGUI timeText;
     public GameObject gameOver;
@@ -32,6 +33,12 @@ public class SpawnManager : MonoBehaviour
     public float currentTimeRate = 1.0f;
     public bool isGameActive;
 
+    private int mainGameDifficulty = 1;
+    private bool minigameFinished = false;
+
+    [SerializeField]
+    private float finishDelay = 1.5f;
+
     public AudioClip badGamble;
     public AudioClip goodGamble;
     private AudioSource spawnerAudio;
@@ -41,34 +48,44 @@ public class SpawnManager : MonoBehaviour
     {
         spawnerAudio = GetComponent<AudioSource>();
     }
-    public void StartGame(int difficulty)
+    public void SetDifficulty(int difficulty)
     {
-        //currentDifficulty = difficulty;
+        mainGameDifficulty = Mathf.Clamp(difficulty, 1, 3);
+
+        Debug.Log("Boat Minigame Difficulty Set To: " + mainGameDifficulty);
+    }
+
+    public void StartGame(int ignoredDifficulty)
+    {
         isGameActive = true;
-        if (difficulty == 1)
+
+        switch (mainGameDifficulty)
         {
-            goodGemChance = 80f;
+            case 1:
+                goodGemChance = 80f;
+                break;
+            case 2:
+                goodGemChance = 50f;
+                break;
+            case 3:
+                goodGemChance = 25f;
+                break;
+            default:
+                goodGemChance = 80f;
+                break;
         }
-        else if (difficulty == 2)
-        {
-            goodGemChance = 50f;
-        }
-        else if (difficulty == 3)
-        {
-            goodGemChance = 25f;
-        }
-        
+
         InvokeRepeating("SpawnRandomGem", startDelay, spawnRate);
         spawnAction.Enable();
+
         titleScreen.SetActive(false);
         player.SetActive(true);
 
         if (buildButton != null)
         {
-            buildButton.onClick.RemoveAllListeners(); 
+            buildButton.onClick.RemoveAllListeners();
             buildButton.onClick.AddListener(RandomizePics);
         }
-
     }
 
     void SpawnRandomGem()
@@ -174,6 +191,7 @@ public class SpawnManager : MonoBehaviour
         middleImage.SetActive(false);
         gameWin.gameObject.SetActive(true);
         buildScreen.gameObject.SetActive(false);
+        ReportResult(true);
 
     }
 
@@ -188,8 +206,34 @@ public class SpawnManager : MonoBehaviour
         CancelInvoke("SpawnRandomGem");
         player.SetActive(false);
         spawnAction.Disable();
-        
+        ReportResult(false);
     }
+
+    private void ReportResult(bool won)
+    {
+        if (minigameFinished)
+            return;
+
+        minigameFinished = true;
+        StartCoroutine(FinishMinigame(won));
+    }
+
+    private IEnumerator FinishMinigame(bool won)
+    {
+        yield return new WaitForSeconds(finishDelay);
+
+        MinigameSceneController controller =
+            FindFirstObjectByType<MinigameSceneController>();
+
+        if (controller != null)
+        {
+            controller.FinishMinigame(won);
+        } else
+        {
+            Debug.LogError("MinigameSceneController could not be found!");
+        }
+    }
+
     void PlayGoodGambleSound()
     {
         if (spawnerAudio != null && goodGamble != null)

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1311128898134195556}
   - component: {fileID: 3681841864627978862}
   - component: {fileID: 3343618663923941696}
+  - component: {fileID: -1202143568118929959}
   - component: {fileID: 5827499336823489730}
   - component: {fileID: 7319534058912362241}
   m_Layer: 0
@@ -92,6 +93,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-1202143568118929959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7476543391353820386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37cf8872d8aec7f42934347389fee56a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingTarget
 --- !u!114 &5827499336823489730
 MonoBehaviour:
   m_ObjectHideFlags: 0

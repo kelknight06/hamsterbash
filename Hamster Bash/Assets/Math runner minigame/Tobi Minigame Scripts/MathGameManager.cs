@@ -3,9 +3,11 @@
 using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
-public class MathGameManager : MonoBehaviour
+public class MathGameManager : MonoBehaviour, IMinigame
 {
     public static MathGameManager Instance;
+
+    private MinigameSceneController minigameSceneController;
 
     // Results accessible by the main game manager.
     public static bool LastMinigameWon { get; private set; }
@@ -52,17 +54,6 @@ public class MathGameManager : MonoBehaviour
 
     public void StartNewPlaythrough()
     {
-        // Increase difficulty each time the minigame starts.
-        int previousDifficulty =
-            PlayerPrefs.GetInt("MathDifficulty", 0);
-
-        difficulty = Mathf.Clamp(
-            previousDifficulty + 1, 1, 4
-        );
-
-        PlayerPrefs.SetInt("MathDifficulty", difficulty);
-        PlayerPrefs.Save();
-
         generator.difficulty = difficulty;
 
         score = 0;
@@ -72,9 +63,20 @@ public class MathGameManager : MonoBehaviour
         HasResult = false;
 
         UpdateScoreUI();
-       
 
         Debug.Log("Difficulty Level: " + difficulty);
+    }
+
+    public void SetDifficulty(int newDifficulty)
+    {
+        difficulty = Mathf.Clamp(newDifficulty, 1, 3);
+
+        if (generator != null)
+        {
+            generator.difficulty = difficulty;
+        }
+
+        Debug.Log("Math Minigame Difficulty Set To: " + difficulty);
     }
 
 
@@ -174,16 +176,17 @@ public class MathGameManager : MonoBehaviour
 
         Debug.Log("Final Score: " + score);
         Debug.Log("Minigame Result: " + (won ? "WIN" : "LOSS"));
+
+        MinigameSceneController controller = FindFirstObjectByType<MinigameSceneController>();
+
+        if (controller != null)
+        {
+            controller.FinishMinigame(won);
+        } else
+        {
+            Debug.LogError("MinigameSceneController could not be found!");
+        }
     }
-
-    // Reset difficulty for testing.
-    public void ResetDifficulty()
-    {
-        PlayerPrefs.DeleteKey("MathDifficulty");
-        difficulty = 1;
-    }
-
-
 
     public void SetupGatePair(MathGate leftGate, MathGate rightGate)
     {

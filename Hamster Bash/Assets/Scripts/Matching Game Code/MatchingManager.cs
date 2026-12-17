@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class MatchingManager : MonoBehaviour
+public class MatchingManager : MonoBehaviour, IMinigame
 {
     public MatchingBlock[] blocks;
     public GameTimer1 gameTimer;
@@ -21,12 +21,42 @@ public class MatchingManager : MonoBehaviour
     private int currentRound = 1;
     public int matchingScore = 0;
 
+    private bool minigameFinished = false;
+
+    [SerializeField]
+    private float finishDelay = 1.5f;
+
     public bool FinalRoundCompleted => currentRound >= totalRounds && allBlocksMatched;
 
     void Start()
     {
         RandomizeSymbols();
         UpdateRoundText();
+    }
+
+    public void SetDifficulty(int newDifficulty)
+    {
+        int difficulty = Mathf.Clamp(newDifficulty, 1, 3);
+
+        switch (difficulty)
+        {
+            case 1:
+                gameTimer.timeRemaining = 90f;
+                gameTimer.extraTimePerRound = 20f;
+                break;
+
+            case 2:
+                gameTimer.timeRemaining = 60f;
+                gameTimer.extraTimePerRound = 15f;
+                break;
+
+            case 3:
+                gameTimer.timeRemaining = 45f;
+                gameTimer.extraTimePerRound = 10f;
+                break;
+        }
+
+        Debug.Log("Matching Minigame Difficulty Set To: " + difficulty);
     }
 
     void UpdateRoundText()
@@ -141,6 +171,7 @@ public class MatchingManager : MonoBehaviour
         if (currentRound >= totalRounds)
         {
             AwardScore();
+            FinishMinigame(true);
             return;
         }
 
@@ -148,5 +179,33 @@ public class MatchingManager : MonoBehaviour
         UpdateRoundText();
         gameTimer.AddRoundTime();
         ResetBoard();
+    }
+
+    public void FinishMinigame(bool won)
+    {
+        if (minigameFinished)
+        {
+            return;
+        }
+
+        minigameFinished = true;
+
+        StartCoroutine(ReportResult(won));
+    }
+
+    private IEnumerator ReportResult(bool won)
+    {
+        yield return new WaitForSeconds(finishDelay);
+
+        MinigameSceneController controller =
+            FindFirstObjectByType<MinigameSceneController>();
+
+        if (controller != null)
+        {
+            controller.FinishMinigame(won);
+        } else
+        {
+            Debug.LogError("MinigameSceneController could not be found!");
+        }
     }
 }

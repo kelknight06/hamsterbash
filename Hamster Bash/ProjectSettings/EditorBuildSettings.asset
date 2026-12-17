@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Title.unity
+    guid: bc7c9605607673143b8982c5c932c6fa
+  - enabled: 1
     path: Assets/Scenes/Main Board.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
@@ -13,8 +16,8 @@ EditorBuildSettings:
     guid: cde34a9018978c743afe65516250c49a
   - enabled: 1
     path: Assets/Scenes/CarnivalShooter.unity
-    guid: 19c0ccf4398c2c8449a7a85df877021f
-  - enabled: 1
+    guid: e782c51fe5ffc7349970ba28634d52f7
+  - enabled: 0
     path: Assets/Scenes/DiceTest.unity
     guid: 069bcd11ad3bc904a81597f2e99e3bd0
   - enabled: 1

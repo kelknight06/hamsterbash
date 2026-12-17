@@ -20,6 +20,7 @@ public class GameTimer1 : MonoBehaviour
     public MonoBehaviour playerMovement;
     public MonoBehaviour playerLook;
 
+    private bool minigameFinished = false;
 
     void Update()
     {
@@ -63,7 +64,7 @@ public class GameTimer1 : MonoBehaviour
         timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
     }
 
-    
+
 
     public void OnTimerEnd()
     {
@@ -74,6 +75,8 @@ public class GameTimer1 : MonoBehaviour
         playerMovement.enabled = false;
         PlayerLook lookScript = playerMovement.GetComponent<PlayerLook>();
         lookScript.enabled = false;
+
+        matchingManager.FinishMinigame(false);
     }
 
     public void AddRoundTime()

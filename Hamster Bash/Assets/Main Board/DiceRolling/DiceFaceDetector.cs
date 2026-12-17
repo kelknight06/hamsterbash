@@ -1,38 +1,78 @@
-using TMPro;
 using UnityEngine;
 
 public class FaceDetector : MonoBehaviour
 {
     [SerializeField]
-    private TextMeshProUGUI diceResultText;
+    private GameObject diceBlock;
+    [SerializeField]
+    private Dice dice;
+
+    [Header("Dice Recovery")]
+    [SerializeField]
+    private float recoveryDelay = 1f;
+
+    [SerializeField]
+    private int maxRecoveryAttempts = 5;
+
+    private float stoppedTimer;
+    private int recoveryAttempts;
 
     private void OnTriggerStay(Collider other)
     {
-        // Check whether the object entering the trigger is a dice
-        DiceBlock dice = other.GetComponentInParent<DiceBlock>();
-
-        if (dice == null)
+        if (diceBlock == null || dice == null)
         {
             return;
         }
 
-        // Get the Rigidbody attached to the dice
-        Rigidbody diceBody = dice.GetComponent<Rigidbody>();
+        Rigidbody diceBody = diceBlock.GetComponent<Rigidbody>();
 
         if (diceBody == null)
         {
             return;
         }
 
-        // Only detect the face when the dice has stopped moving
-        if (diceBody.linearVelocity.sqrMagnitude < 0.001f && diceBody.angularVelocity.sqrMagnitude < 0.001f)
+        // Stop checking once a valid result has been detected
+        if (dice.HasResult)
         {
-            // Convert the collider's name into a face number
-            if (int.TryParse(other.name, out int faceNumber))
+            return;
+        }
+
+        // Check whether the dice has stopped moving
+        bool isStopped =
+            diceBody.linearVelocity.sqrMagnitude < 0.001f &&
+            diceBody.angularVelocity.sqrMagnitude < 0.001f;
+
+        if (isStopped && dice.IsRolling)
+        {
+            stoppedTimer += Time.deltaTime;
+
+            // Attempt to free the dice if it remains stuck
+            if (stoppedTimer >= recoveryDelay &&
+                recoveryAttempts < maxRecoveryAttempts)
             {
-                dice.diceFaceNum = faceNumber;
-                diceResultText.text = "Dice Roll: " + faceNumber;
+                dice.JostleDice();
+
+                recoveryAttempts++;
+                stoppedTimer = 0f;
             }
         }
+        else
+        {
+            stoppedTimer = 0f;
+        }
+
+        // Detect the dice face once it has stopped
+        if (isStopped)
+        {
+            if (int.TryParse(other.name, out int faceNumber))
+            {
+                dice.rollValue(faceNumber);
+            }
+        }
+    }
+    public void ResetRecovery()
+    {
+        stoppedTimer = 0f;
+        recoveryAttempts = 0;
     }
 }
