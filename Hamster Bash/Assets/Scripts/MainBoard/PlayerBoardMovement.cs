@@ -42,9 +42,12 @@ public class PlayerBoardMovement : MonoBehaviour
     [SerializeField]
     private AudioClip startMovementSound;
 
+    private Animator hamBounce;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        hamBounce = GetComponentInChildren<Animator>();
         // Confirm player has starting position.
         if (currentSpace == null && boardManager != null)
         {
@@ -107,6 +110,8 @@ public class PlayerBoardMovement : MonoBehaviour
 
         gameManager.UpdateRemainingSpaces(remainingSpaces);
 
+        if (hamBounce != null) hamBounce.SetBool("hamMove", true);
+
         while (remainingSpaces > 0)
         {
             // Get available space destinations
@@ -125,6 +130,8 @@ public class PlayerBoardMovement : MonoBehaviour
             {
                 Debug.Log("Reached Branching Path!");
 
+                if (hamBounce != null) hamBounce.SetBool("hamMove", false);
+
                 gameManager.RequestPathChoice(connections);
 
                 selectedPath = null;
@@ -135,6 +142,8 @@ public class PlayerBoardMovement : MonoBehaviour
                 }
 
                 nextSpace = selectedPath;
+
+                if (hamBounce != null) hamBounce.SetBool("hamMove", true);
             }
             else
             {
@@ -144,7 +153,7 @@ public class PlayerBoardMovement : MonoBehaviour
 
             // Move towards next space
             Vector3 destination = nextSpace.transform.position + Vector3.up * heightOffset;
-
+                  
             while (transform.position != destination)
             {
                 // Calculate direction towards the next space.
@@ -160,13 +169,15 @@ public class PlayerBoardMovement : MonoBehaviour
                 }
 
                 transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * Time.deltaTime);
-
+                           
                 yield return null;
             }
+            
 
             // Snap to destination
             transform.position = destination;
 
+                   
             // Update player current space
             currentSpace = nextSpace;
             gameManager.UpdateBoardMusic(currentSpace);
@@ -189,6 +200,8 @@ public class PlayerBoardMovement : MonoBehaviour
             Debug.Log("Remaining movement: " + remainingSpaces);
         }
 
+        if (hamBounce != null) hamBounce.SetBool("hamMove",false);
+    
         isMoving = false;
 
         gameManager.HideRemainingSpaces();
