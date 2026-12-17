@@ -3,8 +3,12 @@ using TMPro;
 
 public class MatchingBlock : MonoBehaviour, IInteractable
 {
+    [SerializeField] private AudioClip boxFlip;
+    [SerializeField] private AudioClip boxMatch;
     public int blockID;
     public int symbolNumber;
+
+    private AudioSource audioSource;
 
     public TextMeshPro symbolText;
 
@@ -19,6 +23,8 @@ public class MatchingBlock : MonoBehaviour, IInteractable
 
     void Start()
     {
+        audioSource = GetComponent<AudioSource>();
+
         if (blockRenderer != null)
         {
             originalColor = blockRenderer.material.color;
@@ -53,6 +59,8 @@ public class MatchingBlock : MonoBehaviour, IInteractable
         {
             symbolText.text = symbolNumber.ToString();
             symbolText.gameObject.SetActive(true);
+            audioSource.clip = boxMatch;
+            audioSource.Play();
         }
 
         if (blockRenderer != null)
@@ -70,6 +78,8 @@ public class MatchingBlock : MonoBehaviour, IInteractable
         {
             symbolText.text = symbolNumber.ToString();
             symbolText.gameObject.SetActive(true);
+            audioSource.clip = boxFlip;
+            audioSource.Play();
         }
     }
 
