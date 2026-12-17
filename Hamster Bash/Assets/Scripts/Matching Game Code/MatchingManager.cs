@@ -24,7 +24,7 @@ public class MatchingManager : MonoBehaviour, IMinigame
     private bool minigameFinished = false;
 
     [SerializeField]
-    private float finishDelay = 1.5f;
+    private float finishDelay = 5.0f;
 
     public bool FinalRoundCompleted => currentRound >= totalRounds && allBlocksMatched;
 
@@ -197,8 +197,7 @@ public class MatchingManager : MonoBehaviour, IMinigame
     {
         yield return new WaitForSeconds(finishDelay);
 
-        MinigameSceneController controller =
-            FindFirstObjectByType<MinigameSceneController>();
+        MinigameSceneController controller = FindFirstObjectByType<MinigameSceneController>();
 
         if (controller != null)
         {

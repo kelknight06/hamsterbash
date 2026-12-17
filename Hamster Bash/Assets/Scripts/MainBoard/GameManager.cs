@@ -13,11 +13,21 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     private int seedPoints;
 
-    [Header("Endgame")]
+    [Header("Endgame Settings")]
     [SerializeField]
-    private string endResultSceneName = "GameOver";
+    private string badEndingSceneName = "Bad Ending";
+
+    [SerializeField]
+    private string goodEndingSceneName = "Good Ending";
+
+    [Tooltip("Minimum Seed Points required to enter the Exit.")]
     [SerializeField]
     private int requiredSeedPoints = 100;
+
+    [Tooltip("Minimum Seed Points required to receive the Good Ending. Should be at least the Exit requirement.")]
+    [SerializeField]
+    private int goodEndingSeedPoints = 150;
+
     private bool endgameStarted = false;
 
     [Header("Seed Points")]
@@ -49,6 +59,11 @@ public class GameManager : MonoBehaviour
     [Tooltip("Link the Minigame Scene Controller Here")]
     private MinigameSceneController minigameSceneController;
 
+    [Header("Board Music")]
+    [SerializeField]
+    private BoardMusicManager boardMusicManager;
+
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -60,12 +75,41 @@ public class GameManager : MonoBehaviour
         CreateDice();
     }
 
+    public void UpdateBoardMusic(BoardSpace space)
+    {
+        if (boardMusicManager != null)
+            boardMusicManager.UpdateMusicForSpace(space);
+    }
+    public void StopBoardMusic()
+    {
+        if (boardMusicManager != null)
+            boardMusicManager.StopMusic();
+    }
+
+    public void ResumeBoardMusic()
+    {
+        if (playerBoardMovement != null)
+            UpdateBoardMusic(playerBoardMovement.CurrentSpace);
+    }
+
     // --------UI Updating---------
     private void AddSeedPoints(int points)
     {
         seedPoints += points;
         seedPointsText.text = "Seed Points: " + seedPoints;
     }
+    public void SetSeedPointsForTesting(int amount)
+    {
+        seedPoints = Mathf.Max(0, amount);
+
+        if (seedPointsText != null)
+        {
+            seedPointsText.text = "Seed Points: " + seedPoints;
+        }
+
+        Debug.Log("Developer tool: Seed Points set to " + seedPoints);
+    }
+
     public void UpdateRemainingSpaces(int spaces)
     {
         if (remainingSpacesText == null)
@@ -186,6 +230,25 @@ public class GameManager : MonoBehaviour
         activePathButtons.Clear();
     }
 
+    public bool TryStartEndgameAtExit(BoardSpace space)
+    {
+        if (space == null || space.spaceType != SpaceType.Exit)
+        {
+            return false;
+        }
+
+        Debug.Log("Player reached the Exit Space!");
+
+        if (seedPoints >= requiredSeedPoints)
+        {
+            StartEndgame();
+            return true;
+        }
+
+        Debug.Log("Not enough Seed Points to exit! You need " + (requiredSeedPoints - seedPoints) + " more.");
+
+        return false;
+    }
 
     public void OnPlayerLanded(BoardSpace landedSpace)
     {
@@ -207,18 +270,7 @@ public class GameManager : MonoBehaviour
                 break;
 
             case SpaceType.Exit:
-                Debug.Log("Landed on Exit Space");
-
-                if (seedPoints >= requiredSeedPoints)
-                {
-                    StartEndgame();
-                }
-                else
-                {
-                    Debug.Log("Not enough Seed Points to exit! You need " + (requiredSeedPoints - seedPoints) + " more.");
-
-                    // The player can continue playing and earn more Seed Points
-                }
+                Debug.Log("Finished movement on Exit Space.");
                 break;
         }
     }
@@ -259,21 +311,25 @@ public class GameManager : MonoBehaviour
     private void StartEndgame()
     {
         if (endgameStarted)
-        {
             return;
-        }
 
         endgameStarted = true;
 
-        Debug.Log("Player has reached the exit! Starting Endgame!");
+        string endingScene;
 
-        minigameSceneController.StartEndgameSequence(difficulty, OnEndgameComplete);
+        if (seedPoints >= goodEndingSeedPoints)
+        {
+            endingScene = goodEndingSceneName;
+            Debug.Log("Player earned the GOOD ENDING!");
+        }
+        else
+        {
+            endingScene = badEndingSceneName;
+            Debug.Log("Player earned the BAD ENDING!");
+        }
+        EndingData.FinalSeedPoints = seedPoints;
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene(endingScene);
     }
 
-    private void OnEndgameComplete()
-    {
-        Debug.Log("Player completed the entire Endgame!");
-
-        UnityEngine.SceneManagement.SceneManager.LoadScene(endResultSceneName);
-    }
 }

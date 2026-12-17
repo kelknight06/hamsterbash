@@ -1,7 +1,9 @@
 #ifndef GERSTNER_WAVES_INCLUDED
 #define GERSTNER_WAVES_INCLUDED
  
-
+#if defined(UNIVERSAL_PIPELINE_CORE_INCLUDED)
+    #define GERSTNER_URP_AVAILABLE
+#endif
  
 float3 _GerstnerWave(float2 samplePos,
                      float steepness,
@@ -71,7 +73,7 @@ void GerstnerWaves_float(float3 PositionOS,
     else
     {
         
-        float3 posWS = mul(unity_ObjectToWorld, float4(PositionOS, 1.0)).xyz;
+        float3 posWS = TransformObjectToWorld(PositionOS);
  
         float gx = floor(posWS.x / TileSize) * TileSize;
         float gz = floor(posWS.z / TileSize) * TileSize;
@@ -96,11 +98,10 @@ void GerstnerWaves_float(float3 PositionOS,
     float3 normalWS = normalize(cross(binormal, tangent));
  
   
-    float3 dispOS = mul((float3x3) unity_WorldToObject, disp);
+    float3 dispOS = TransformWorldToObject(disp);
     PositionOS_Out = PositionOS + dispOS;
- 
 
-    NormalOS_Out = normalize(mul((float3x3) unity_WorldToObject, normalWS));
+    NormalOS_Out = normalize(TransformWorldToObjectNormal(normalWS));
 }
  
 #endif 

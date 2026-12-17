@@ -1047,10 +1047,11 @@ MonoBehaviour:
   minigameScenes:
   - Matching Mini Game
   - CarnivalShooter
-  - Quiz Minigame
   - Water Mini Game
+  - Quiz Minigame
   boardUI: {fileID: 835979604}
   boardCamera: {fileID: 627174147}
+  gameManager: {fileID: 935726473}
 --- !u!4 &463625319
 Transform:
   m_ObjectHideFlags: 0
@@ -2664,6 +2665,8 @@ MonoBehaviour:
   gameManager: {fileID: 935726473}
   boardManager: {fileID: 563815386}
   currentSpace: {fileID: 0}
+  hamsterModel: {fileID: 2002276843}
+  hamsterRotationOffset: -90
   moveSpeed: 5
   heightOffset: 1
   audioSource: {fileID: 816137353}
@@ -3329,8 +3332,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   difficulty: 1
   seedPoints: 0
-  endResultSceneName: GameOver
+  badEndingSceneName: Bad Ending
+  goodEndingSceneName: Good Ending
   requiredSeedPoints: 100
+  goodEndingSeedPoints: 150
   seedPointsText: {fileID: 1960462522}
   remainingSpacesText: {fileID: 212281120}
   playerBoardMovement: {fileID: 816137354}
@@ -3338,6 +3343,7 @@ MonoBehaviour:
   diceSpawnPoint: {fileID: 879352653}
   pathChoiceButtonPrefab: {fileID: 4768347833154971224, guid: 3950ff27e81256a49b0bf2482bd86fc4, type: 3}
   minigameSceneController: {fileID: 463625318}
+  boardMusicManager: {fileID: 1668220815}
 --- !u!4 &935726474
 Transform:
   m_ObjectHideFlags: 0
@@ -5657,6 +5663,152 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 571bca3275a3be24cb8b65493c58664d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSpace
+--- !u!1 &1668220812
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1668220813}
+  - component: {fileID: 1668220815}
+  - component: {fileID: 1668220814}
+  m_Layer: 0
+  m_Name: BoardMusicManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1668220813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668220812}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.56465, y: 607.78, z: 3.02501}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1668220814
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668220812}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.2
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &1668220815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668220812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0424238622aece46b90b95b462c0f9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardMusicManager
+  audioSource: {fileID: 1668220814}
+  area1Music: {fileID: 8300000, guid: 8a8d2c2fdb87e634a8527a7e14c6c5b8, type: 3}
+  area2Music: {fileID: 8300000, guid: dbabde5b114782e408affcda15ca51f0, type: 3}
+  area3Music: {fileID: 8300000, guid: 201ff943326d13c459da6bcf4473ecdc, type: 3}
 --- !u!1001 &1726019883
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6603,6 +6755,53 @@ Transform:
   - {fileID: 483985077}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1865508579
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1865508580}
+  - component: {fileID: 1865508581}
+  m_Layer: 0
+  m_Name: BoardDevTools
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1865508580
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1865508579}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -351.8503, y: 0.00001, z: 3335.9636}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1865508581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1865508579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8650509ab24f9af4baa1f74fc04841b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardDevTools
+  gameManager: {fileID: 935726473}
+  playerMovement: {fileID: 816137354}
+  endingTestSpace: {fileID: 519782130}
 --- !u!1001 &1876156351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7274,7 +7473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalRotation.x
@@ -7282,7 +7481,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalRotation.z
@@ -7294,7 +7493,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 90
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 74ad4fe2fa18e5645893a4309708ec15, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -7978,8 +8177,10 @@ SceneRoots:
   - {fileID: 1452628198}
   - {fileID: 935726474}
   - {fileID: 463625319}
+  - {fileID: 1668220813}
   - {fileID: 563815387}
   - {fileID: 835979608}
   - {fileID: 1580541921}
   - {fileID: 1865471362}
   - {fileID: 816137346}
+  - {fileID: 1865508580}

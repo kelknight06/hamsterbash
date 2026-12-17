@@ -11,6 +11,10 @@ public class PlayerBoardMovement : MonoBehaviour
     private BoardManager boardManager;
     [SerializeField]
     private BoardSpace currentSpace;
+    [SerializeField]
+    private Transform hamsterModel;
+    [SerializeField]
+    private float hamsterRotationOffset = 90f;
 
     [Header("Movement Settings")]
     [SerializeField]
@@ -19,6 +23,7 @@ public class PlayerBoardMovement : MonoBehaviour
     [SerializeField]
     [Tooltip("Offset players height to meet board floor")]
     private float heightOffset = 1f;
+
 
     private int remainingSpaces;
     private BoardSpace selectedPath;
@@ -53,6 +58,8 @@ public class PlayerBoardMovement : MonoBehaviour
 
         // Place player at their starting space
         transform.position = currentSpace.transform.position + Vector3.up * heightOffset;
+
+        gameManager.UpdateBoardMusic(currentSpace);
 
     }
 
@@ -96,6 +103,7 @@ public class PlayerBoardMovement : MonoBehaviour
     {
         isMoving = true;
         remainingSpaces = spacesToMove;
+        bool endgameTriggered = false;
 
         gameManager.UpdateRemainingSpaces(remainingSpaces);
 
@@ -139,6 +147,18 @@ public class PlayerBoardMovement : MonoBehaviour
 
             while (transform.position != destination)
             {
+                // Calculate direction towards the next space.
+                Vector3 direction = destination - transform.position;
+                direction.y = 0f;
+
+                // Rotate hamster to face the movement direction.
+                if (direction.sqrMagnitude > 0.001f && hamsterModel != null)
+                {
+                    Quaternion targetRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, hamsterRotationOffset, 0f);
+
+                    hamsterModel.rotation = Quaternion.Slerp(hamsterModel.rotation, targetRotation, 10f * Time.deltaTime);
+                }
+
                 transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * Time.deltaTime);
 
                 yield return null;
@@ -149,6 +169,7 @@ public class PlayerBoardMovement : MonoBehaviour
 
             // Update player current space
             currentSpace = nextSpace;
+            gameManager.UpdateBoardMusic(currentSpace);
             remainingSpaces--;
 
             // Play sound when reaching a space.
@@ -156,6 +177,13 @@ public class PlayerBoardMovement : MonoBehaviour
 
             // Update remaining spaces UI.
             gameManager.UpdateRemainingSpaces(remainingSpaces);
+
+            // Check whether the player reached an Exit Space.
+            if (gameManager.TryStartEndgameAtExit(currentSpace))
+            {
+                endgameTriggered = true;
+                break;
+            }
 
             Debug.Log("Player reached Space " + currentSpace.spaceID);
             Debug.Log("Remaining movement: " + remainingSpaces);
@@ -167,7 +195,11 @@ public class PlayerBoardMovement : MonoBehaviour
 
         Debug.Log("Movement finished. Current Space: " + currentSpace.spaceID);
 
-        gameManager.OnPlayerLanded(currentSpace);
+        // Only process the final landing if the endgame did not already start.
+        if (!endgameTriggered)
+        {
+            gameManager.OnPlayerLanded(currentSpace);
+        }
     }
 
     private void PlayMovementSound()
@@ -176,5 +208,29 @@ public class PlayerBoardMovement : MonoBehaviour
         {
             audioSource.PlayOneShot(spaceMovementSound);
         }
+    }
+
+    public void TeleportToSpace(BoardSpace destination)
+    {
+        if (isMoving)
+        {
+            Debug.LogWarning("Cannot teleport while player is moving!");
+            return;
+        }
+
+        if (destination == null)
+        {
+            Debug.LogError("Teleport destination is missing!");
+            return;
+        }
+
+        currentSpace = destination;
+        selectedPath = null;
+
+        transform.position = destination.transform.position + Vector3.up * heightOffset;
+
+        gameManager.UpdateBoardMusic(currentSpace);
+
+        Debug.Log("Developer tool: Teleported to Space " + destination.spaceID);
     }
 }

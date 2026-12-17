@@ -9,13 +9,6 @@ public class MinigameSceneController : MonoBehaviour
     [SerializeField]
     private string[] minigameScenes;
 
-    [Header("Endgame")]
-    private List<string> endgameOrder = new List<string>();
-    private int currentEndgameIndex;
-    private int endgameDifficulty;
-    private bool isEndgameSequence = false;
-    private Action endgameCompleteCallback;
-
     [SerializeField]
     private GameObject boardUI;
 
@@ -25,6 +18,9 @@ public class MinigameSceneController : MonoBehaviour
     private Action<bool> resultCallback;
 
     private string currentMinigame;
+
+    [SerializeField]
+    private GameManager gameManager;
 
     public void StartRandomMinigame(int difficulty, Action<bool> callback)
     {
@@ -46,6 +42,10 @@ public class MinigameSceneController : MonoBehaviour
 
     private IEnumerator LoadMinigame(string sceneName, int difficulty)
     {
+        // Stop the board music before loading the minigame.
+        if (gameManager != null)
+            gameManager.StopBoardMusic();
+
         boardUI.SetActive(false);
         boardCamera.SetActive(false);
 
@@ -99,76 +99,12 @@ public class MinigameSceneController : MonoBehaviour
 
         boardUI.SetActive(true);
         boardCamera.SetActive(true);
-
-        // Handle the endgame sequence.
-        if (isEndgameSequence)
-        {
-            if (won)
-            {
-                Debug.Log("Endgame Minigame Completed: " + currentMinigame);
-
-                currentEndgameIndex++;
-            } else
-            {
-                Debug.Log("Endgame Minigame Failed! Retrying: " + currentMinigame);
-            }
-
-            // Check if every minigame has been beaten.
-            if (currentEndgameIndex >= endgameOrder.Count)
-            {
-                Debug.Log("All Endgame Minigames Completed!");
-
-                isEndgameSequence = false;
-
-                endgameCompleteCallback?.Invoke();
-                endgameCompleteCallback = null;
-            } else
-            {
-                // Load the next minigame, or retry the current one.
-                StartCoroutine(
-                    LoadMinigame(
-                        endgameOrder[currentEndgameIndex],
-                        endgameDifficulty
-                    )
-                );
-            }
-
-            yield break;
-        }
+        // Resume board music after returning from a regular minigame.
+        if (gameManager != null)
+            gameManager.ResumeBoardMusic();
 
         // Handle regular minigame results.
         resultCallback?.Invoke(won);
         resultCallback = null;
-    }
-
-    public void StartEndgameSequence(int difficulty, Action callback)
-    {
-        if (minigameScenes == null || minigameScenes.Length == 0)
-        {
-            Debug.LogError("No Minigame Scenes Assigned!");
-            return;
-        }
-
-        endgameDifficulty = difficulty;
-        endgameCompleteCallback = callback;
-
-        // Copy all available minigames into the endgame list
-        endgameOrder = new List<string>(minigameScenes);
-
-        for (int i = 0; i < endgameOrder.Count; i++)
-        {
-            int randomIndex = UnityEngine.Random.Range(i, endgameOrder.Count);
-
-            string temp = endgameOrder[i];
-            endgameOrder[i] = endgameOrder[randomIndex];
-            endgameOrder[randomIndex] = temp;
-        }
-
-        currentEndgameIndex = 0;
-        isEndgameSequence = true;
-
-        Debug.Log("Starting Endgame! First Minigame: " + endgameOrder[0]);
-
-        StartCoroutine(LoadMinigame(endgameOrder[currentEndgameIndex], endgameDifficulty));
     }
 }

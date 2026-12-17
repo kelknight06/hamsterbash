@@ -26,12 +26,27 @@ public class MathGate : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        Debug.Log("Something entered the gate: " + other.name);
+
         if (other.CompareTag("Player"))
         {
-            MathGameManager.Instance.ChooseGate(
-                isCorrect,
-                pairID
-            );
+            Debug.Log("Player entered gate! Correct: " + isCorrect);
+
+            if (MathGameManager.Instance != null)
+            {
+                MathGameManager.Instance.ChooseGate(
+                    isCorrect,
+                    pairID
+                );
+            }
+            else
+            {
+                Debug.LogError("MathGameManager.Instance is NULL!");
+            }
+        }
+        else
+        {
+            Debug.Log("Object does not have the Player tag.");
         }
     }
 }

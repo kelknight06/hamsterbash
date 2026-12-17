@@ -1,8 +1,9 @@
 
 
-using UnityEngine;
-using TMPro;
+using System.Collections;
 using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 public class MathGameManager : MonoBehaviour, IMinigame
 {
     public static MathGameManager Instance;
@@ -42,6 +43,16 @@ public class MathGameManager : MonoBehaviour, IMinigame
 
     public bool GameFinished => gameFinished;
 
+    [Header("Audio")]
+    public AudioSource sfxSource;
+    public AudioSource bgmSource;
+
+    public AudioClip correctChoiceSFX;
+    public AudioClip incorrectChoiceSFX;
+    public AudioClip gameWonSFX;
+    public AudioClip gameLostSFX;
+    public AudioClip bgm;
+
     private void Awake()
     {
         Instance = this;
@@ -50,6 +61,7 @@ public class MathGameManager : MonoBehaviour, IMinigame
     private void Start()
     {
         StartNewPlaythrough();
+        PlayBGM();
     }
 
     public void StartNewPlaythrough()
@@ -127,6 +139,8 @@ public class MathGameManager : MonoBehaviour, IMinigame
 
     public void ChooseGate(bool correct, int pairID)
     {
+        Debug.Log("ChooseGate called! Correct: " + correct + ", Pair ID: " + pairID);
+
         if (gameFinished || !answeredPairs.Add(pairID))
             return;
 
@@ -134,12 +148,23 @@ public class MathGameManager : MonoBehaviour, IMinigame
         {
             score += correctPoints;
             Debug.Log("Correct! +10 points");
-        }
-        else
+
+            if (sfxSource != null && correctChoiceSFX != null)
+            {
+                sfxSource.PlayOneShot(correctChoiceSFX);
+            }
+        } else
         {
             score -= wrongPenalty;
             Debug.Log("Incorrect! -5 points");
+
+            if (sfxSource != null && incorrectChoiceSFX != null)
+            {
+                sfxSource.PlayOneShot(incorrectChoiceSFX);
+            }
         }
+
+        Debug.Log("Current Score: " + score);
 
         UpdateScoreUI();
     }
@@ -169,13 +194,35 @@ public class MathGameManager : MonoBehaviour, IMinigame
         LastMinigameWon = won;
         HasResult = true;
 
+        // Display the result.
         if (resultText != null)
         {
             resultText.text = won ? "YOU WIN!" : "YOU LOSE!";
         }
 
+        // Play the appropriate result sound.
+        if (sfxSource != null)
+        {
+            if (won && gameWonSFX != null)
+            {
+                sfxSource.PlayOneShot(gameWonSFX);
+            }
+            else if (!won && gameLostSFX != null)
+            {
+                sfxSource.PlayOneShot(gameLostSFX);
+            }
+        }
+
         Debug.Log("Final Score: " + score);
         Debug.Log("Minigame Result: " + (won ? "WIN" : "LOSS"));
+
+        // Wait before returning to the main board.
+        StartCoroutine(ReturnToBoardAfterDelay(won));
+    }
+    private IEnumerator ReturnToBoardAfterDelay(bool won)
+    {
+        // Keep the result screen visible for 5 seconds.
+        yield return new WaitForSeconds(5f);
 
         MinigameSceneController controller = FindFirstObjectByType<MinigameSceneController>();
 
@@ -217,6 +264,13 @@ public class MathGameManager : MonoBehaviour, IMinigame
         );
     }
 
-
-
+    private void PlayBGM()
+    {
+        if (bgmSource != null && bgm != null)
+        {
+            bgmSource.clip = bgm;
+            bgmSource.loop = true;
+            bgmSource.Play();
+        }
+    }
 }
