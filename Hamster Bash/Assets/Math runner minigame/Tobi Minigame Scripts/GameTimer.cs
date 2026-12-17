@@ -5,7 +5,7 @@ using TMPro;
 public class GameTimer : MonoBehaviour
 {
     [Header("Timer Settings")]
-    public float startingTime = 60f;
+    public float startingTime = 53f;
 
     [Header("UI")]
     public TMP_Text timerText;
