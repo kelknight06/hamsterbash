@@ -134,7 +134,7 @@ public class CarnivalShooter : MonoBehaviour, IMinigame
         score += points;
         if (score <= 0) { score = 0; }
 
-        scoreText.text = "Score " + score;
+        scoreText.text = "Score\n" + score;
     }
 
     public void UpdateTargetScore(int points)
@@ -143,7 +143,7 @@ public class CarnivalShooter : MonoBehaviour, IMinigame
 
         if (targetScoreObject.activeInHierarchy)
         {
-            targetScoreText.text = "Target Score:\n" + targetScore;
+            targetScoreText.text = "Target Score\n" + targetScore;
         }
     }
 

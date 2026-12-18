@@ -63,6 +63,7 @@ public class PlayerBoardMovement : MonoBehaviour
         transform.position = currentSpace.transform.position + Vector3.up * heightOffset;
 
         gameManager.UpdateBoardMusic(currentSpace);
+        gameManager.UpdateDifficulty(currentSpace);
 
     }
 
@@ -87,16 +88,16 @@ public class PlayerBoardMovement : MonoBehaviour
             Debug.LogError("Player movement is missing references!");
             return;
         }
-        // Play dice result sound when movement begins.
+        // Play dice result sound when movement begins
         if (audioSource != null && startMovementSound != null)
         {
             audioSource.PlayOneShot(startMovementSound);
         }
-        // Using a coroutine to handle smooth player movement along board.
+        // Using a coroutine to handle smooth player movement along board
         StartCoroutine(MoveAlongBoard(spacesToMove));
     }
 
-    // Player picks a path to go down.
+    // Player picks a path to go down
     public void ChoosePath(BoardSpace space)
     {
         selectedPath = space;
@@ -132,6 +133,8 @@ public class PlayerBoardMovement : MonoBehaviour
 
                 if (hamBounce != null) hamBounce.SetBool("hamMove", false);
 
+                gameManager.HideRemainingSpaces();
+
                 gameManager.RequestPathChoice(connections);
 
                 selectedPath = null;
@@ -142,6 +145,8 @@ public class PlayerBoardMovement : MonoBehaviour
                 }
 
                 nextSpace = selectedPath;
+
+                gameManager.UpdateRemainingSpaces(remainingSpaces);
 
                 if (hamBounce != null) hamBounce.SetBool("hamMove", true);
             }
@@ -156,11 +161,11 @@ public class PlayerBoardMovement : MonoBehaviour
                   
             while (transform.position != destination)
             {
-                // Calculate direction towards the next space.
+                // Calculate direction towards the next space
                 Vector3 direction = destination - transform.position;
                 direction.y = 0f;
 
-                // Rotate hamster to face the movement direction.
+                // Rotate hamster to face the movement direction
                 if (direction.sqrMagnitude > 0.001f && hamsterModel != null)
                 {
                     Quaternion targetRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, hamsterRotationOffset, 0f);
@@ -181,19 +186,34 @@ public class PlayerBoardMovement : MonoBehaviour
             // Update player current space
             currentSpace = nextSpace;
             gameManager.UpdateBoardMusic(currentSpace);
+            gameManager.UpdateDifficulty(currentSpace);
             remainingSpaces--;
 
-            // Play sound when reaching a space.
+            // Play sound when reaching a space
             PlayMovementSound();
 
-            // Update remaining spaces UI.
+            // Update remaining spaces UI
             gameManager.UpdateRemainingSpaces(remainingSpaces);
 
-            // Check whether the player reached an Exit Space.
-            if (gameManager.TryStartEndgameAtExit(currentSpace))
+            // Check whether the player reached an Exit Space
+            if (currentSpace.spaceType == SpaceType.Exit)
             {
-                endgameTriggered = true;
-                break;
+                Debug.Log("Player reached the Exit Space!");
+
+                gameManager.RequestExitConfirmation();
+
+                // Pause movement until the player makes a decision
+                while (!gameManager.ExitDecisionMade)
+                {
+                    yield return null;
+                }
+
+                // Stop movement if the player successfully started the endgame
+                if (gameManager.EndgameStarted)
+                {
+                    endgameTriggered = true;
+                    break;
+                }
             }
 
             Debug.Log("Player reached Space " + currentSpace.spaceID);
@@ -243,6 +263,7 @@ public class PlayerBoardMovement : MonoBehaviour
         transform.position = destination.transform.position + Vector3.up * heightOffset;
 
         gameManager.UpdateBoardMusic(currentSpace);
+        gameManager.UpdateDifficulty(currentSpace);
 
         Debug.Log("Developer tool: Teleported to Space " + destination.spaceID);
     }

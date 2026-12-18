@@ -11,7 +11,15 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     private int difficulty;
     [SerializeField]
+    private int maximumDifficulty;
+    [SerializeField]
     private int seedPoints;
+
+    [Header("Minigame Rewards")]
+    [SerializeField] private int startingMinigameReward = 20;
+    [SerializeField] private int rewardDecreasePerLoss = 5;
+
+    private int currentMinigameReward;
 
     [Header("Endgame Settings")]
     [SerializeField]
@@ -53,6 +61,15 @@ public class GameManager : MonoBehaviour
     private GameObject pathChoiceButtonPrefab;
     private List<GameObject> activePathButtons = new List<GameObject>();
 
+    [Header("Exit Confirmation")]
+    [SerializeField] private GameObject exitConfirmationPanel;
+    [SerializeField] private TextMeshProUGUI insufficientPointsText;
+
+    private bool exitDecisionMade = false;
+
+    public bool ExitDecisionMade => exitDecisionMade;
+    public bool EndgameStarted => endgameStarted;
+
 
     [Header("Minigame Management")]
     [SerializeField]
@@ -64,15 +81,52 @@ public class GameManager : MonoBehaviour
     private BoardMusicManager boardMusicManager;
 
 
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        difficulty = 1;
+        difficulty = GameDifficulty.StartingDifficulty;
+        maximumDifficulty = GameDifficulty.MaximumDifficulty;
+
         seedPoints = 0;
+        currentMinigameReward = startingMinigameReward;
+
+        Debug.Log("Selected Mode: " + GameDifficulty.SelectedMode);
+        Debug.Log("Starting Difficulty: " + difficulty);
+        Debug.Log("Maximum Difficulty: " + maximumDifficulty);
 
         AddSeedPoints(0);
         CreateDice();
+    }
+
+    public void UpdateDifficulty(BoardSpace space)
+    {
+        if (space == null)
+            return;
+
+        int areaProgression;
+
+        if (space.spaceID < 14)
+        {
+            areaProgression = 0;
+        } else if (space.spaceID <= 23)
+        {
+            areaProgression = 1;
+        } else
+        {
+            areaProgression = 2;
+        }
+
+        int newDifficulty = Mathf.Min(
+            GameDifficulty.StartingDifficulty + areaProgression,
+            maximumDifficulty
+        );
+
+        if (newDifficulty > difficulty)
+        {
+            difficulty = newDifficulty;
+
+            Debug.Log("Difficulty increased to: " + difficulty);
+        }
     }
 
     public void UpdateBoardMusic(BoardSpace space)
@@ -152,6 +206,18 @@ public class GameManager : MonoBehaviour
     public void MovePlayer(int spacesToMove)
     {
         playerBoardMovement.MovePlayer(spacesToMove);
+
+    }
+
+    public void UpdateDicePosition()
+    {
+        Dice dice = FindFirstObjectByType<Dice>();
+
+        if (dice != null && diceSpawnPoint != null)
+        {
+            dice.transform.position = diceSpawnPoint.position;
+            dice.transform.rotation = diceSpawnPoint.rotation;
+        }
     }
 
 
@@ -250,6 +316,77 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
+    public void RequestExitConfirmation()
+    {
+        Debug.Log("Exit confirmation requested!");
+
+        exitDecisionMade = false;
+
+        if (insufficientPointsText != null)
+        {
+            insufficientPointsText.gameObject.SetActive(false);
+        }
+        
+        exitConfirmationPanel.SetActive(true);
+
+        Transform promptText = exitConfirmationPanel.transform.Find("PromptText");
+
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(true);
+        } else
+        {
+            Debug.LogWarning("PromptText was not found!");
+        }
+            
+    }
+
+    public void ConfirmExit()
+    {
+        exitConfirmationPanel.SetActive(false);
+
+        if (seedPoints >= requiredSeedPoints)
+        {
+            Debug.Log("Player has enough Seed Points to escape!");
+
+            exitDecisionMade = true;
+            StartEndgame();
+        } else
+        {
+            StartCoroutine(ShowInsufficientPointsMessage());
+        }
+    }
+
+    public void DeclineExit()
+    {
+        exitConfirmationPanel.SetActive(false);
+        exitDecisionMade = true;
+
+        Debug.Log("Player chose to keep playing.");
+    }
+
+    private IEnumerator ShowInsufficientPointsMessage()
+    {
+        if (insufficientPointsText != null)
+        {
+            int pointsNeeded = requiredSeedPoints - seedPoints;
+
+            insufficientPointsText.text =
+                "You need " + pointsNeeded + " more Seed Points to escape!";
+
+            insufficientPointsText.gameObject.SetActive(true);
+        }
+
+        yield return new WaitForSeconds(3f);
+
+        if (insufficientPointsText != null)
+        {
+            insufficientPointsText.gameObject.SetActive(false);
+        }
+
+        exitDecisionMade = true;
+    }
+
     public void OnPlayerLanded(BoardSpace landedSpace)
     {
         switch (landedSpace.spaceType)
@@ -261,6 +398,10 @@ public class GameManager : MonoBehaviour
 
             case SpaceType.Minigame:
                 Debug.Log("Landed on Minigame Space");
+
+                // Start a fresh reward progression for this minigame encounter
+                currentMinigameReward = startingMinigameReward;
+
                 PlayMinigame();
                 break;
 
@@ -271,6 +412,7 @@ public class GameManager : MonoBehaviour
 
             case SpaceType.Exit:
                 Debug.Log("Finished movement on Exit Space.");
+                CreateDice();
                 break;
         }
     }
@@ -295,14 +437,18 @@ public class GameManager : MonoBehaviour
 
         if (won)
         {
-            // Whatever happens when player wins minigame
-            AddSeedPoints(20);
+            Debug.Log("Player earned " + currentMinigameReward + " Seed Points!");
+
+            AddSeedPoints(currentMinigameReward);
 
             CreateDice();
         }
         else
         {
-            // Whatever happens when player loses minigame
+            // Reduce the reward for the next attempt.
+            currentMinigameReward = Mathf.Max(0, currentMinigameReward - rewardDecreasePerLoss);
+
+            Debug.Log("Minigame lost! Next reward: " + currentMinigameReward);
 
             PlayMinigame();
         }
